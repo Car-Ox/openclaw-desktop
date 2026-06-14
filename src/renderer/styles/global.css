@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  @apply bg-surface text-zinc-100;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-zinc-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-zinc-600;
+}
+
+/* Selection */
+::selection {
+  @apply bg-sky-500/30 text-zinc-100;
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: -2px;
+}
+
+/* Drag region for frameless window */
+.titlebar-drag {
+  -webkit-app-region: drag;
+}
+
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Code block styling */
+pre {
+  @apply bg-zinc-900 border border-zinc-800 rounded-lg p-4 overflow-x-auto;
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+code {
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+}
+
+:not(pre) > code {
+  @apply bg-zinc-800 text-zinc-200 px-1.5 py-0.5 rounded;
+  font-size: 12px;
+}
+
+/* Markdown content */
+.markdown-body {
+  @apply text-zinc-200 leading-relaxed;
+}
+
+.markdown-body h1 { @apply text-xl font-semibold mt-6 mb-3 text-zinc-100; }
+.markdown-body h2 { @apply text-lg font-semibold mt-5 mb-2 text-zinc-100; }
+.markdown-body h3 { @apply text-base font-semibold mt-4 mb-2 text-zinc-100; }
+.markdown-body p { @apply my-2; }
+.markdown-body ul, .markdown-body ol { @apply my-2 pl-6; }
+.markdown-body ul { @apply list-disc; }
+.markdown-body ol { @apply list-decimal; }
+.markdown-body li { @apply my-1; }
+.markdown-body blockquote {
+  @apply border-l-2 border-sky-500 pl-4 my-2 text-zinc-400 italic;
+}
+.markdown-body a {
+  @apply text-sky-400 hover:text-sky-300 underline;
+}
+.markdown-body table {
+  @apply w-full my-3 border-collapse;
+}
+.markdown-body th {
+  @apply border border-zinc-700 px-3 py-2 text-left text-zinc-300 font-medium bg-zinc-800;
+}
+.markdown-body td {
+  @apply border border-zinc-700 px-3 py-2;
+}
+.markdown-body hr {
+  @apply border-zinc-800 my-4;
+}
+.markdown-body img {
+  @apply max-w-full rounded-lg my-2;
+}
+
+/* Streaming animation */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.streaming-cursor::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  @apply bg-sky-400 ml-0.5 align-middle;
+  animation: blink 1s step-end infinite;
+}
+
+/* Resize handles */
+.resize-handle {
+  @apply w-1 hover:w-1 cursor-col-resize bg-transparent hover:bg-sky-500/50 transition-colors;
+  flex-shrink: 0;
+}
+
+/* Tool call card */
+.tool-call-enter {
+  animation: fadeIn 150ms ease-out;
+}
+
+/* Message bubble animation */
+.message-enter {
+  animation: slideUp 200ms ease-out;
+}
