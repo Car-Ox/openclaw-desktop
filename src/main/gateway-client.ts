@@ -21,6 +21,7 @@ export class GatewayClient {
   private statusListeners: ((status: GatewayStatus) => void)[] = []
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null
   private reconnectAttempts = 0
+  private reconnectScheduled = false
   private maxReconnectDelay = 30000
   private pingTimer: ReturnType<typeof setInterval> | null = null
 
@@ -35,6 +36,7 @@ export class GatewayClient {
 
     this.setStatus('connecting')
     this.reconnectAttempts = 0
+    this.reconnectScheduled = false
 
     try {
       this.ws = new WebSocket(`ws://127.0.0.1:${this.port}`, {
@@ -96,6 +98,7 @@ export class GatewayClient {
 
   disconnect() {
     this.clearReconnect()
+    this.reconnectScheduled = false
     this.stopPing()
     this.ws?.close()
     this.ws = null
@@ -140,6 +143,10 @@ export class GatewayClient {
   }
 
   private scheduleReconnect() {
+    // Guard: error+close events often fire together, only schedule once per disconnect
+    if (this.reconnectScheduled) return
+    this.reconnectScheduled = true
+
     this.reconnectAttempts++
     // Exponential backoff: 1s → 2s → 4s → 8s → 16s → 30s (capped)
     // Retry indefinitely — the gateway may start at any time

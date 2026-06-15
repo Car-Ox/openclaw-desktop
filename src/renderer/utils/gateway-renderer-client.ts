@@ -15,14 +15,29 @@ class GatewayRendererClient {
   private port: number = 18789
   private healthTimer: ReturnType<typeof setInterval> | null = null
   private failedAttempts = 0
-  private wsConnected = false
+  private wsConfirmed = false
 
   configure(port: number = 18789) {
     this.port = port
   }
 
+  /** Called by App.tsx when WebSocket status changes (IPC) */
+  onWsStatusChange(status: string) {
+    if (status === 'connected') {
+      this.wsConfirmed = true
+      useGatewayStore.getState().setStatus('connected')
+    } else {
+      this.wsConfirmed = false
+    }
+  }
+
   /** Start monitoring: HTTP health check + WebSocket connect */
   connect() {
+    // Guard: clean up stale health timer before starting new one
+    if (this.healthTimer) {
+      clearInterval(this.healthTimer)
+      this.healthTimer = null
+    }
 
     useGatewayStore.getState().setStatus('connecting')
 
@@ -40,7 +55,7 @@ class GatewayRendererClient {
       this.healthTimer = null
     }
     window.openclaw.gatewayDisconnect()
-    this.wsConnected = false
+    this.wsConfirmed = false
     useGatewayStore.getState().setStatus('disconnected')
   }
 
@@ -48,11 +63,14 @@ class GatewayRendererClient {
 
   private async checkHealth() {
     try {
-      const healthy = await window.openclaw.gatewayHealth()
+      const healthy = await window.openclaw.gatewayHealth(this.port)
       if (healthy) {
         this.failedAttempts = 0
-        if (!this.wsConnected) {
-          useGatewayStore.getState().setStatus('connected')
+        // Only show 'connected' when both HTTP + WS are confirmed
+        // (WS confirmation comes via onWsStatusChange from App.tsx)
+        if (!this.wsConfirmed) {
+          // HTTP is up but WS not yet confirmed — stay in 'connecting'
+          // (or leave status as-is from wsConfirmed)
         }
       } else {
         this.markDisconnected()

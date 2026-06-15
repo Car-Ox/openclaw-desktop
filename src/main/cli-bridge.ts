@@ -1,5 +1,21 @@
 import { spawn, ChildProcess } from 'child_process'
 
+// Whitelist of env vars passed to CLI subprocess (security: don't leak full env)
+const ENV_WHITELIST = [
+  'PATH', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA',
+  'TEMP', 'TMP', 'SYSTEMROOT', 'SystemRoot'
+]
+
+function filterEnv(): Record<string, string | undefined> {
+  const filtered: Record<string, string | undefined> = {}
+  for (const key of ENV_WHITELIST) {
+    if (process.env[key] !== undefined) {
+      filtered[key] = process.env[key]
+    }
+  }
+  return filtered
+}
+
 export interface CliResult {
   success: boolean
   stdout: string
@@ -12,7 +28,7 @@ export function runCli(args: string[]): Promise<CliResult> {
     const child = spawn('openclaw', args, {
       shell: false,
       cwd: process.env.USERPROFILE || process.env.HOME,
-      env: { ...process.env }
+      env: filterEnv()
     })
 
     let stdout = ''

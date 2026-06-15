@@ -12,7 +12,6 @@ import { useSessionStore } from './stores/session-store'
 import { useWorkspaceStore } from './stores/workspace-store'
 import { useGatewayStore } from './stores/gateway-store'
 import { gatewayRendererClient } from './utils/gateway-renderer-client'
-import type { GatewayStatus } from './types'
 
 export function App() {
   const theme = useUIStore((s) => s.theme)
@@ -55,7 +54,7 @@ export function App() {
   // Listen for gateway status changes from main process (IPC)
   useEffect(() => {
     const unsub = window.openclaw.onGatewayStatus((status) => {
-      useGatewayStore.getState().setStatus(status as GatewayStatus)
+      gatewayRendererClient.onWsStatusChange(status)
     })
     return unsub
   }, [])

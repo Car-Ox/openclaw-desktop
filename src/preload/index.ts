@@ -32,7 +32,8 @@ const api = {
   gatewayDisconnect: () => ipcRenderer.invoke(IPC.GATEWAY_DISCONNECT),
   gatewaySend: (data: Record<string, unknown>) => ipcRenderer.invoke(IPC.GATEWAY_SEND, data),
   gatewaySendChat: (sessionId: string, text: string) => ipcRenderer.invoke(IPC.GATEWAY_SEND_CHAT, sessionId, text),
-  gatewayHealth: () => ipcRenderer.invoke(IPC.GATEWAY_HEALTH),
+  gatewayAbortChat: (sessionId: string) => ipcRenderer.invoke(IPC.GATEWAY_ABORT_CHAT, sessionId),
+  gatewayHealth: (port?: number) => ipcRenderer.invoke(IPC.GATEWAY_HEALTH, port),
 
   // CLI
   runCli: (args: string[]) => ipcRenderer.invoke(IPC.CLI_RUN, args),

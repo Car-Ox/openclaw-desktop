@@ -24,7 +24,7 @@
 
 ---
 
-## M1: Gateway & IPC 通信层
+## M1: Gateway & IPC 通信层 ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `src/main/ipc-handlers.ts` (205 行)
@@ -50,7 +50,7 @@
 **最终目标**: 网关运行在任意端口时健康检查正常工作
 **验证途径**: 修改 `~/.openclaw/openclaw.json` 中 `gateway.port` 为非 18789，重启应用 → 状态栏正确显示连接状态
 
-- [ ] M1.1 完成确认
+- [x] M1.1 完成确认 ✅
 
 ---
 
@@ -69,7 +69,7 @@
 **最终目标**: 切换会话或关闭窗口时，旧的 CLI 子进程被正确终止
 **验证途径**: 发送消息 → 在收到回复前切换会话 → 旧 child 的 pid 不再存在于进程列表
 
-- [ ] M1.2 完成确认
+- [x] M1.2 完成确认 ✅
 
 ---
 
@@ -87,7 +87,7 @@
 **最终目标**: 单次断连只触发一次重连调度
 **验证途径**: 强制断连（杀网关进程）→ 检查日志中 `scheduleReconnect` 调用次数为 1 而非 2
 
-- [ ] M1.3 完成确认
+- [x] M1.3 完成确认 ✅
 
 ---
 
@@ -106,7 +106,7 @@ if (unsubEvent) { unsubEvent(); unsubEvent = null }
 **最终目标**: disconnect 后事件监听器完全释放
 **验证途径**: connect → disconnect → connect 循环 5 次，确认 listener 数量不增长
 
-- [ ] M1.4 完成确认
+- [x] M1.4 完成确认 ✅
 
 ---
 
@@ -126,7 +126,7 @@ if (unsubEvent) { unsubEvent(); unsubEvent = null }
 **最终目标**: 状态栏 "已连接" 意味着消息发送可立即成功
 **验证途径**: 启动应用 → 观察状态栏在 WS 握手完成前保持黄色 "connecting"
 
-- [ ] M1.5 完成确认
+- [x] M1.5 完成确认 ✅
 
 ---
 
@@ -142,7 +142,7 @@ if (unsubEvent) { unsubEvent(); unsubEvent = null }
 **最终目标**: CLI 子进程只访问必要环境变量
 **验证途径**: 检查子进程的环境变量范围减小
 
-- [ ] M1.6 完成确认
+- [x] M1.6 完成确认 ✅
 
 ---
 
@@ -847,7 +847,7 @@ npm run typecheck && npm run build
 npm run dev:bash     # 启动应用端到端验证
 ```
 
-- [ ] M1 验证通过 (Gateway & IPC)
+- [x] M1 验证通过 (Gateway & IPC) ✅
 - [ ] M2 验证通过 (数据持久层)
 - [x] M3 验证通过 (安全加固) ✅
 - [ ] M4 验证通过 (UI Bug 修复)

@@ -20,6 +20,7 @@ export const IPC = {
   GATEWAY_DISCONNECT: 'gateway:disconnect',
   GATEWAY_SEND: 'gateway:send',
   GATEWAY_SEND_CHAT: 'gateway:send-chat',
+  GATEWAY_ABORT_CHAT: 'gateway:abort-chat',
   GATEWAY_HEALTH: 'gateway:health',
   GATEWAY_EVENT: 'gateway:event',
   GATEWAY_STATUS: 'gateway:status',

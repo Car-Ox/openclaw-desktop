@@ -1,5 +1,6 @@
 import { ipcMain, BrowserWindow } from 'electron'
 import http from 'http'
+import { ChildProcess } from 'child_process'
 import { IPC } from '../shared/ipc-channels'
 import { readConfig, saveConfig, loadDeviceIdentity, loadDeviceAuth } from './filesystem'
 import { listSessions, loadSession, createSession, deleteSession, renameSession } from './filesystem'
@@ -11,6 +12,9 @@ export function registerIpcHandlers() {
   // Track gateway listener cleanups to prevent listener leaks on reconnect
   let unsubStatus: (() => void) | null = null
   let unsubEvent: (() => void) | null = null
+
+  // Track active CLI children to prevent orphan processes
+  const activeChildren = new Map<string, ChildProcess>()
 
   // Window controls
   ipcMain.handle(IPC.WINDOW_MINIMIZE, () => {
@@ -107,6 +111,9 @@ export function registerIpcHandlers() {
 
   ipcMain.handle(IPC.GATEWAY_DISCONNECT, () => {
     gatewayClient.disconnect()
+    // Clean up gateway listeners to prevent leaks on reconnect cycles
+    if (unsubStatus) { unsubStatus(); unsubStatus = null }
+    if (unsubEvent) { unsubEvent(); unsubEvent = null }
     return true
   })
 
@@ -117,6 +124,12 @@ export function registerIpcHandlers() {
 
   // Send chat message via CLI subprocess (reliable, handles auth automatically)
   ipcMain.handle(IPC.GATEWAY_SEND_CHAT, (event, sessionId: string, text: string) => {
+    // Kill previous child for same session to prevent orphan processes
+    const existing = activeChildren.get(sessionId)
+    if (existing && !existing.killed) {
+      existing.kill()
+    }
+
     const win = BrowserWindow.fromWebContents(event.sender)
     const idempotencyKey = `desktop-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -166,7 +179,22 @@ export function registerIpcHandlers() {
       }
     )
 
+    // Track child lifecycle
+    activeChildren.set(sessionId, child)
+    child.on('close', () => { activeChildren.delete(sessionId) })
+
     return { childPid: child.pid }
+  })
+
+  // Abort an in-flight chat for a specific session
+  ipcMain.handle(IPC.GATEWAY_ABORT_CHAT, (_, sessionId: string) => {
+    const child = activeChildren.get(sessionId)
+    if (child && !child.killed) {
+      child.kill()
+      activeChildren.delete(sessionId)
+      return true
+    }
+    return false
   })
 
   // Device identity
@@ -177,9 +205,10 @@ export function registerIpcHandlers() {
   })
 
   // Gateway health check (from main process — no CORS issues)
-  ipcMain.handle(IPC.GATEWAY_HEALTH, () => {
+  ipcMain.handle(IPC.GATEWAY_HEALTH, (_, port?: number) => {
+    const gwPort = port ?? 18789
     return new Promise((resolve) => {
-      const req = http.get('http://127.0.0.1:18789/health', (res) => {
+      const req = http.get(`http://127.0.0.1:${gwPort}/health`, (res) => {
         resolve(res.statusCode === 200)
       })
       req.on('error', () => resolve(false))
