@@ -731,7 +731,7 @@ interface PickerOverlayProps {
 
 ---
 
-## M8: 文档修正 + 路线图
+## M8: 文档修正 + 路线图 ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `CLAUDE.md`
@@ -753,7 +753,7 @@ interface PickerOverlayProps {
 **最终目标**: CLAUDE.md 准确反映实际技术栈
 **验证途径**: 阅读 CLAUDE.md → 无已移除依赖的描述
 
-- [ ] M8.1 完成确认
+- [x] M8.1 完成确认 ✅
 
 ---
 
@@ -769,7 +769,7 @@ interface PickerOverlayProps {
 **最终目标**: CLAUDE.md 不包含虚假声明
 **验证途径**: 阅读 M20 部分 → 描述准确
 
-- [ ] M8.2 完成确认
+- [x] M8.2 完成确认 ✅
 
 ---
 
@@ -782,7 +782,7 @@ interface PickerOverlayProps {
 2. 记录设计: `SESSION_EXPORT/IMPORT` IPC 通道 + `.openclaw-session` 格式
 3. 标记 "待排期"
 
-- [ ] M8.3 完成确认
+- [x] M8.3 完成确认 ✅
 
 ---
 
@@ -795,7 +795,7 @@ interface PickerOverlayProps {
 2. 记录: 模态/右侧面板 Tab、配置项(模型/端口/主题/语言)
 3. 标记 "待排期 (L 工作量)"
 
-- [ ] M8.4 完成确认
+- [x] M8.4 完成确认 ✅
 
 ---
 
@@ -854,5 +854,5 @@ npm run dev:bash     # 启动应用端到端验证
 - [x] M5 验证通过 (UI 打磨) ✅
 - [x] M6 验证通过 (Picker 重构) ✅
 - [x] M7 验证通过 (依赖清理) ✅
-- [ ] M8 验证通过 (文档修正)
-- [ ] 全量回归: `npm run typecheck && npm run build` 零错误
+- [x] M8 验证通过 (文档修正) ✅
+- [x] 全量回归: `npm run typecheck && npm run build` 零错误 ✅

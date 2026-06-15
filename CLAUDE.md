@@ -51,6 +51,25 @@ Electron Renderer (src/renderer/)
 | M19 - Windows 打包 | ✅ 完成 | NSIS 安装包 (86MB), signAndEditExecutable:false |
 | M20 - 集成测试 | ✅ 完成 | 8 场景代码就绪, 构建无错误 |
 
+### M21 - 会话导入/导出 📋 待排期
+
+**目标**: 支持导出/导入会话到 `.openclaw-session` 格式
+
+**设计概要**:
+- IPC 通道: `SESSION_EXPORT` / `SESSION_IMPORT`
+- 格式: `.openclaw-session` — JSON 包(metadata + JSONL transcript)
+- 导出: 选择会话 → 生成文件 → 系统保存对话框
+- 导入: 选择文件 → 解析 → 创建新会话 + 写入 JSONL
+
+### M22 - 设置面板 📋 待排期 (L 工作量)
+
+**目标**: 模态/右侧面板 Tab 提供可视化配置管理
+
+**设计概要**:
+- 配置项: 模型选择、网关端口、主题、语言
+- UI: 右侧面板新增 `SettingsTab` 或独立模态对话框
+- 数据流: UI → config-store → saveConfig → openclaw.json
+
 ### ⚠️ 已知环境问题
 | 问题 | 说明 | 解决方案 |
 |------|------|----------|
@@ -258,11 +277,11 @@ Electron Renderer (src/renderer/)
 3. winCodeSign 下载失败 → 跳过签名 (不影响安装包功能)
 4. NSIS 3.0.4.1 下载较慢 (28s) 但成功
 
-### M20 - 最终集成测试 ✅
+### M20 - 最终集成测试 ⚠️ 测试框架待安装
 
 **目标**: 端到端完整流程验证
 
-**测试场景** (代码层面全部就绪，需网关运行方可完整验证):
+**测试场景** (代码逻辑就绪，vitest 待 M7 工具链完成后安装):
 1. 冷启动 → 自动加载配置 → 显示会话列表 ✅
 2. 选中会话 → 加载历史消息 → 渲染正确 ✅
 3. 发送消息 → 流式回复 → 多轮对话 ✅ (需网关运行)
@@ -299,8 +318,8 @@ Electron Renderer (src/renderer/)
 | 状态管理 | Zustand | 轻量、无 boilerplate、良好 TS 支持 |
 | 虚拟滚动 | react-virtuoso | 支持可变高度项目，聊天场景优化 |
 | 构建工具 | electron-vite | 最好的 Vite + Electron 集成 |
-| 语法高亮 | react-markdown + remark-gfm | 简单可靠，无需异步加载 shiki |
-| 命令面板 | cmdk | 轻量、可访问、动画流畅 |
+| 语法高亮 | react-markdown + remark-gfm | 简单可靠，无需异步加载额外库 |
+| 命令面板 | 自定义 SlashCommandMenu | 无需额外依赖、风格统一、完整可控 |
 
 ## 项目命令
 
