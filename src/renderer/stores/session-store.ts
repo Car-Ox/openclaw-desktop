@@ -55,70 +55,8 @@ export const useSessionStore = create<SessionState>((set, get) => ({
   loadMessages: async (sessionId: string) => {
     set({ isLoading: true })
     try {
-      const raw = await window.openclaw.loadSession(sessionId)
-      const messages: ChatMessage[] = (raw as Record<string, unknown>[]).map((item, idx) => {
-        const type = item.type as string
-
-        if (type === 'model_change') {
-          return {
-            id: (item.id as string) || `msg-${idx}`,
-            role: 'system' as const,
-            content: '',
-            timestamp: (item.timestamp as string) || '',
-            modelChange: {
-              from: '',
-              to: (item.modelId as string) || ''
-            }
-          }
-        }
-
-        if (type === 'thinking_level_change') {
-          return {
-            id: (item.id as string) || `msg-${idx}`,
-            role: 'system' as const,
-            content: `Thinking level: ${item.thinkingLevel}`,
-            timestamp: (item.timestamp as string) || ''
-          }
-        }
-
-        if (type === 'session') {
-          return {
-            id: (item.id as string) || `msg-${idx}`,
-            role: 'system' as const,
-            content: '',
-            timestamp: (item.timestamp as string) || ''
-          }
-        }
-
-        if (type === 'custom') {
-          return {
-            id: (item.id as string) || `msg-${idx}`,
-            role: 'system' as const,
-            content: '',
-            timestamp: (item.timestamp as string) || ''
-          }
-        }
-
-        // Regular message or fallback
-        const role = (item.role as ChatMessage['role']) || 'user'
-        const content = typeof item.content === 'string'
-          ? item.content
-          : JSON.stringify(item.content)
-
-        return {
-          id: (item.id as string) || `msg-${idx}-${Date.now()}`,
-          role,
-          content,
-          timestamp: (item.timestamp as string) || '',
-          toolCalls: item.toolCalls as ChatMessage['toolCalls'] | undefined,
-          thinking: item.thinking as string | undefined,
-          modelChange: item.modelChange as ChatMessage['modelChange'] | undefined,
-          toolCallId: item.toolCallId as string | undefined,
-          toolName: item.toolName as string | undefined,
-          isError: item.isError as boolean | undefined,
-          usage: item.usage as ChatMessage['usage'] | undefined
-        }
-      })
+      // loadSession now returns typed ChatMessage[] — no double-mapping needed
+      const messages = await window.openclaw.loadSession(sessionId) as ChatMessage[]
       set({ messages, isLoading: false, activeSessionId: sessionId })
     } catch (e) {
       set({ messages: [], isLoading: false, error: (e as Error).message })

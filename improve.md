@@ -146,7 +146,7 @@ if (unsubEvent) { unsubEvent(); unsubEvent = null }
 
 ---
 
-## M2: 数据持久层 (Filesystem + Session Store)
+## M2: 数据持久层 (Filesystem + Session Store) ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `src/main/filesystem.ts` (484 行)
@@ -174,7 +174,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 重命名会话后重启应用，标题保持用户设置的值
 **验证途径**: 重命名会话 → 关闭并重启应用 → 标题保持不变
 
-- [ ] M2.1 完成确认
+- [x] M2.1 完成确认 ✅
 
 ---
 
@@ -191,7 +191,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 100 个 session 的列表加载从 101 次磁盘读取降至 1 次
 **验证途径**: Process Monitor → 确认 `listSessions` 只读取 `sessions.json`
 
-- [ ] M2.2 完成确认
+- [x] M2.2 完成确认 ✅
 
 ---
 
@@ -206,7 +206,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 磁盘满/权限错误时有日志可追踪
 **验证途径**: 模拟磁盘满 → 检查 console.error 输出
 
-- [ ] M2.3 完成确认
+- [x] M2.3 完成确认 ✅
 
 ---
 
@@ -222,7 +222,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 删除 session `abc` 不影响 session `abcdef`
 **验证途径**: 创建 `abc`, `abcdef` → 删除 `abc` → `abcdef` 的文件不受影响
 
-- [ ] M2.4 完成确认
+- [x] M2.4 完成确认 ✅
 
 ---
 
@@ -237,7 +237,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 相对路径和绝对路径都能正确读取（只要在工作区内）
 **验证途径**: `readWorkspaceFile('./valid-file.txt')` 返回内容而非 null
 
-- [ ] M2.5 完成确认
+- [x] M2.5 完成确认 ✅
 
 ---
 
@@ -255,7 +255,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: JSONL 解析有运行时类型安全检查
 **验证途径**: 手工创建含恶意类型字段的 JSONL 行 → 确认被跳过不崩溃
 
-- [ ] M2.6 完成确认
+- [x] M2.6 完成确认 ✅ (含 M2.7 — 消息类型统一)
 
 ---
 
@@ -274,7 +274,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 消息格式在 main process 解析一次，renderer 直接消费
 **验证途径**: `session-store.ts` 中 TypeScript `as` 断言减少 80%+ · `npm run typecheck` 通过
 
-- [ ] M2.7 完成确认
+- [x] M2.7 完成确认 ✅ (合并到 M2.6)
 
 ---
 
@@ -292,7 +292,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 所有错误路径有日志
 **验证途径**: 删除 config 文件 → 启动 → 控制台有 `[filesystem]` 日志
 
-- [ ] M2.8 完成确认
+- [x] M2.8 完成确认 ✅
 
 ---
 
@@ -848,7 +848,7 @@ npm run dev:bash     # 启动应用端到端验证
 ```
 
 - [x] M1 验证通过 (Gateway & IPC) ✅
-- [ ] M2 验证通过 (数据持久层)
+- [x] M2 验证通过 (数据持久层) ✅
 - [x] M3 验证通过 (安全加固) ✅
 - [ ] M4 验证通过 (UI Bug 修复)
 - [ ] M5 验证通过 (UI 打磨)

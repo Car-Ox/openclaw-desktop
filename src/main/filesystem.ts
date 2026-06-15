@@ -2,6 +2,14 @@ import { readFile, writeFile, readdir, stat, mkdir, rm, rename } from 'fs/promis
 import { join, basename, resolve, normalize } from 'path'
 import { createReadStream } from 'fs'
 import { createInterface } from 'readline'
+import type { JsonlLine, ChatMessage, ToolCallBlock } from '../shared/message-types'
+import {
+  isJsonlMessageLine,
+  isJsonlModelChangeLine,
+  isJsonlThinkingChangeLine,
+  isJsonlSessionLine,
+  isJsonlCustomLine
+} from '../shared/message-types'
 
 const HOME = process.env.USERPROFILE || process.env.HOME || ''
 const OPENCLAW_DIR = join(HOME, '.openclaw')
@@ -93,6 +101,8 @@ interface SessionsIndex {
     deliveryContext?: { channel?: string; to?: string }
     systemSent?: boolean
     compactionCount?: number
+    messageCount?: number
+    _displayTitle?: string
   }
 }
 
@@ -120,6 +130,10 @@ async function writeSessionsIndex(index: SessionsIndex): Promise<void> {
 }
 
 function deriveTitle(entry: SessionsIndex[string]): string {
+  // Check custom display title first (set by renameSession)
+  const customTitle = (entry as Record<string, unknown>)._displayTitle
+  if (typeof customTitle === 'string' && customTitle.trim()) return customTitle.trim()
+
   const to = entry.lastTo || entry.deliveryContext?.to || ''
   const channel = entry.lastChannel || entry.deliveryContext?.channel || ''
   const chatType = entry.chatType || ''
@@ -138,22 +152,26 @@ export async function listSessions(): Promise<SessionMeta[]> {
   for (const [, entry] of Object.entries(index)) {
     if (!entry.sessionId) continue
 
-    // Count messages from the JSONL file if it exists
-    let messageCount = 0
-    const sessionFile = entry.sessionFile || join(SESSIONS_DIR, `${entry.sessionId}.jsonl`)
+    // Use cached messageCount when available (avoid N+1 file reads)
+    let messageCount = entry.messageCount ?? -1
 
-    try {
-      const transcriptRaw = await readFile(sessionFile, 'utf-8')
-      const lines = transcriptRaw.split('\n')
-      for (const line of lines) {
-        const trimmed = line.trim()
-        if (!trimmed) continue
-        try {
-          const parsed = JSON.parse(trimmed)
-          if (parsed.type === 'message') messageCount++
-        } catch { /* skip malformed */ }
-      }
-    } catch { /* file missing */ }
+    if (messageCount < 0) {
+      // Fallback: count from JSONL file (legacy entries without cached count)
+      const sessionFile = entry.sessionFile || join(SESSIONS_DIR, `${entry.sessionId}.jsonl`)
+      messageCount = 0
+      try {
+        const transcriptRaw = await readFile(sessionFile, 'utf-8')
+        const lines = transcriptRaw.split('\n')
+        for (const line of lines) {
+          const trimmed = line.trim()
+          if (!trimmed) continue
+          try {
+            const parsed = JSON.parse(trimmed)
+            if (parsed.type === 'message') messageCount++
+          } catch { /* skip malformed */ }
+        }
+      } catch { /* file missing */ }
+    }
 
     sessions.push({
       id: entry.sessionId,
@@ -213,80 +231,85 @@ function extractContentBlocks(msg: Record<string, unknown>): {
   return { textContent: '', toolCalls: [], thinking: '' }
 }
 
-function transformJsonlLine(line: Record<string, unknown>, idx: number): Record<string, unknown> {
-  switch (line.type) {
-    case 'message': {
-      const msg = line.message as Record<string, unknown> | undefined
-      const role = msg?.role || 'user'
+function transformJsonlLine(line: JsonlLine, idx: number): ChatMessage {
+  if (isJsonlMessageLine(line)) {
+    const msg = line.message
+    const role = msg?.role || 'user'
 
-      if (role === 'toolResult') {
-        return {
-          id: line.id || `toolresult-${idx}`,
-          role: 'tool',
-          content: extractContentBlocks(msg ?? {}).textContent,
-          toolCallId: msg?.toolCallId,
-          toolName: msg?.toolName,
-          isError: msg?.isError || ((msg as Record<string, unknown>)?.details as Record<string, unknown>)?.isError,
-          timestamp: line.timestamp || ''
-        }
-      }
-
-      const { textContent, toolCalls, thinking } = extractContentBlocks(msg!)
+    if (role === 'toolResult') {
       return {
-        id: line.id || `msg-${idx}`,
-        role,
-        content: textContent,
-        toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-        thinking: thinking || undefined,
-        timestamp: line.timestamp || '',
-        parentId: line.parentId,
-        usage: msg?.usage
+        id: line.id || `toolresult-${idx}`,
+        role: 'tool',
+        content: extractContentBlocks(msg ?? {}).textContent,
+        toolCallId: msg?.toolCallId,
+        toolName: msg?.toolName,
+        isError: msg?.isError || false,
+        timestamp: line.timestamp || ''
       }
     }
-    case 'model_change':
-      return {
-        id: line.id || `model-${idx}`,
-        type: 'model_change',
-        provider: line.provider,
-        modelId: line.modelId,
-        timestamp: line.timestamp || ''
-      }
-    case 'thinking_level_change':
-      return {
-        id: line.id || `think-${idx}`,
-        type: 'thinking_level_change',
-        thinkingLevel: line.thinkingLevel,
-        timestamp: line.timestamp || ''
-      }
-    case 'session':
-      return {
-        id: line.id || `session-${idx}`,
-        type: 'session',
-        version: line.version,
-        cwd: line.cwd,
-        timestamp: line.timestamp || ''
-      }
-    case 'custom':
-      return {
-        id: line.id || `custom-${idx}`,
-        type: 'custom',
-        customType: line.customType,
-        data: line.data,
-        timestamp: line.timestamp || ''
-      }
-    default:
-      return {
-        id: line.id || `unknown-${idx}`,
-        type: line.type || 'unknown',
-        timestamp: line.timestamp || '',
-        ...line
-      }
+
+    const { textContent, toolCalls, thinking } = extractContentBlocks(msg ?? {})
+    return {
+      id: line.id || `msg-${idx}`,
+      role: role as ChatMessage['role'],
+      content: textContent,
+      toolCalls: toolCalls.length > 0 ? toolCalls as unknown as ToolCallBlock[] : undefined,
+      thinking: thinking || undefined,
+      timestamp: line.timestamp || '',
+      usage: msg?.usage ? { input: msg.usage.inputTokens, output: msg.usage.outputTokens } : undefined
+    }
+  }
+
+  if (isJsonlModelChangeLine(line)) {
+    return {
+      id: line.id || `model-${idx}`,
+      role: 'system',
+      content: '',
+      timestamp: line.timestamp || '',
+      modelChange: { from: '', to: line.modelId || '' }
+    }
+  }
+
+  if (isJsonlThinkingChangeLine(line)) {
+    return {
+      id: line.id || `think-${idx}`,
+      role: 'system',
+      content: `Thinking level: ${line.thinkingLevel}`,
+      timestamp: line.timestamp || ''
+    }
+  }
+
+  if (isJsonlSessionLine(line)) {
+    return {
+      id: line.id || `session-${idx}`,
+      role: 'system',
+      content: '',
+      timestamp: line.timestamp || ''
+    }
+  }
+
+  if (isJsonlCustomLine(line)) {
+    return {
+      id: line.id || `custom-${idx}`,
+      role: 'system',
+      content: '',
+      timestamp: line.timestamp || ''
+    }
+  }
+
+  // Fallback for unknown types (unreachable after all type guards, kept as safety net)
+  const fallback = line as Record<string, unknown>
+  return {
+    id: (fallback.id as string) || `unknown-${idx}`,
+    role: 'system',
+    content: '',
+    timestamp: (fallback.timestamp as string) || ''
   }
 }
 
-export async function loadSession(sessionId: string) {
+export async function loadSession(sessionId: string): Promise<ChatMessage[]> {
   const transcriptPath = join(SESSIONS_DIR, `${sessionId}.jsonl`)
-  const messages: Record<string, unknown>[] = []
+  const messages: ChatMessage[] = []
 
   try {
     const rl = createInterface({
@@ -299,14 +322,14 @@ export async function loadSession(sessionId: string) {
       const trimmed = line.trim()
       if (!trimmed) continue
       try {
-        const parsed = JSON.parse(trimmed)
+        const parsed = JSON.parse(trimmed) as JsonlLine
         messages.push(transformJsonlLine(parsed, idx++))
       } catch {
-        // skip malformed lines
+        console.debug('[filesystem] Skipping malformed JSONL line at index', idx)
       }
     }
   } catch {
-    // session file doesn't exist yet
+    console.debug('[filesystem] Session transcript not found:', transcriptPath)
   }
 
   return messages
@@ -317,7 +340,7 @@ export async function loadSession(sessionId: string) {
 let indexLock: Promise<void> = Promise.resolve()
 function withIndexLock<T>(fn: () => Promise<T>): Promise<T> {
   const result = indexLock.then(fn)
-  indexLock = result.then(() => {}).catch(() => {})
+  indexLock = result.then(() => {}).catch((err) => { console.error('[filesystem] IndexLock error:', err) })
   return result
 }
 
@@ -386,18 +409,20 @@ export async function deleteSession(sessionId: string): Promise<boolean> {
       try { await rm(base + ext, { force: true }) } catch { /* ignore */ }
     }
 
-    // Also delete .jsonl.reset.* backup files
+    // Also delete .jsonl.reset.* backup files (exact prefix match with delimiter)
     try {
       const entries = await readdir(SESSIONS_DIR)
+      const prefix = sessionId + '.'
       for (const entry of entries) {
-        if (entry.startsWith(sessionId)) {
+        if (entry.startsWith(prefix)) {
           await rm(join(SESSIONS_DIR, entry), { force: true })
         }
       }
     } catch { /* ignore */ }
 
     return true
-  } catch {
+  } catch (err) {
+    console.error('[filesystem] deleteSession failed:', err)
     return false
   }
 }
@@ -419,7 +444,8 @@ export async function renameSession(sessionId: string, _title: string): Promise<
       }
     })
     return true
-  } catch {
+  } catch (err) {
+    console.error('[filesystem] renameSession failed:', err)
     return false
   }
 }
@@ -464,9 +490,9 @@ export async function listWorkspace(dir: string = WORKSPACE_DIR, depth = 0): Pro
 
 export async function readWorkspaceFile(filePath: string): Promise<string | null> {
   try {
-    // Resolve and normalize to prevent path traversal
+    // Resolve relative paths against WORKSPACE_DIR, not cwd
     const workspace = normalize(WORKSPACE_DIR)
-    const resolved = normalize(resolve(filePath))
+    const resolved = normalize(resolve(workspace, filePath))
     // On Windows, paths are case-insensitive — normalize to lowercase for comparison
     if (process.platform === 'win32') {
       if (!resolved.toLowerCase().startsWith(workspace.toLowerCase())) {
