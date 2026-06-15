@@ -319,6 +319,16 @@ Clawd 环境会设置 `ELECTRON_RUN_AS_NODE=1`，这会导致 Electron 以 Node.
 - 在 CMD 中使用 `set ELECTRON_RUN_AS_NODE= && npm run dev`
 - 在 PowerShell 中使用 `Remove-Item Env:ELECTRON_RUN_AS_NODE; npm run dev`
 
+### Electron 升级计划
+
+- **当前版本**: Electron 33.3.1
+- **状态**: 落后最新大版本，需在以下前置条件满足后升级:
+  - [ ] M7.2 ESLint/Prettier 工具链就位
+  - [ ] M2.6 JSONL 类型安全检查完成（升级回归测试需要）
+  - [ ] 安装 vitest 测试框架
+- **升级路径**: 33 → 35 (下一个 LTS) → latest
+- **注意**: Electron 二进制下载需要 npmmirror.com 镜像，升级时保持一致
+
 ## 文件结构
 
 ```

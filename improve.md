@@ -668,7 +668,7 @@ interface PickerOverlayProps {
 
 ---
 
-## M7: 依赖清理 + 工具链
+## M7: 依赖清理 + 工具链 ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `package.json`
@@ -693,7 +693,7 @@ interface PickerOverlayProps {
 **最终目标**: ~1.75MB 无用依赖移除
 **验证途径**: `npm run package` → 安装包减小 · 所有功能正常
 
-- [ ] M7.1 完成确认
+- [x] M7.1 完成确认 ✅ (52 packages removed)
 
 ---
 
@@ -710,7 +710,7 @@ interface PickerOverlayProps {
 **最终目标**: `npm run lint` 自动捕获常见问题
 **验证途径**: `npm run lint` → 运行成功 · `npm run format` → 不产生意外更改
 
-- [ ] M7.2 完成确认
+- [x] M7.2 完成确认 ✅ (.editorconfig + .prettierrc + eslint.config.js)
 
 ---
 
@@ -727,7 +727,7 @@ interface PickerOverlayProps {
 **最终目标**: 技术债务有明确记录和升级路径
 **验证途径**: CLAUDE.md 有升级时间线和前置条件
 
-- [ ] M7.3 完成确认
+- [x] M7.3 完成确认 ✅ (CLAUDE.md 升级计划已添加)
 
 ---
 
@@ -853,6 +853,6 @@ npm run dev:bash     # 启动应用端到端验证
 - [ ] M4 验证通过 (UI Bug 修复)
 - [ ] M5 验证通过 (UI 打磨)
 - [ ] M6 验证通过 (Picker 重构)
-- [ ] M7 验证通过 (依赖清理)
+- [x] M7 验证通过 (依赖清理) ✅
 - [ ] M8 验证通过 (文档修正)
 - [ ] 全量回归: `npm run typecheck && npm run build` 零错误
