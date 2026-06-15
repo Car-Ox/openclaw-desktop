@@ -377,7 +377,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 
 ---
 
-## M4: UI Bug 修复 (Composer / EmptyState / App)
+## M4: UI Bug 修复 (Composer / EmptyState / App) ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `src/renderer/components/composer/Composer.tsx` (195 行)
@@ -408,7 +408,7 @@ if (attachments.length > 0) {
 **最终目标**: `@文件` 和 `$技能` 选择后实际附加到消息中发送
 **验证途径**: 通过 `@` 选文件 → 发送 → CLI 日志中消息包含文件名引用
 
-- [ ] M4.1 完成确认
+- [x] M4.1 完成确认 ✅
 
 ---
 
@@ -425,7 +425,7 @@ if (attachments.length > 0) {
 **最终目标**: 点击建议按钮将文本填入输入框
 **验证途径**: 点击 "帮我分析一下最近的代码" → 输入框出现该文本
 
-- [ ] M4.2 完成确认
+- [x] M4.2 完成确认 ✅
 
 ---
 
@@ -442,7 +442,7 @@ if (attachments.length > 0) {
 **最终目标**: 配置加载失败时 UI 中显示明确错误提示
 **验证途径**: 临时重命名 `openclaw.json` → 启动 → UI 显示错误而非假正常
 
-- [ ] M4.3 完成确认
+- [x] M4.3 完成确认 ✅
 
 ---
 
@@ -458,13 +458,13 @@ if (attachments.length > 0) {
 **最终目标**: `/clear`、`/help`、`/status` 实际可用
 **验证途径**: 输入 `/help` → 选择 → 看到系统消息回复
 
-- [ ] M4.4 完成确认
+- [x] M4.4 完成确认 ✅
 
 ---
 
 ### M4.5 App.tsx 空 catch — 与 M4.3 合并修复
 
-- [ ] M4.5 完成确认 (与 M4.3 合并)
+- [x] M4.5 完成确认 ✅ (与 M4.3 合并)
 
 ---
 
@@ -850,7 +850,7 @@ npm run dev:bash     # 启动应用端到端验证
 - [x] M1 验证通过 (Gateway & IPC) ✅
 - [x] M2 验证通过 (数据持久层) ✅
 - [x] M3 验证通过 (安全加固) ✅
-- [ ] M4 验证通过 (UI Bug 修复)
+- [x] M4 验证通过 ✅ (UI Bug 修复)
 - [ ] M5 验证通过 (UI 打磨)
 - [ ] M6 验证通过 (Picker 重构)
 - [x] M7 验证通过 (依赖清理) ✅

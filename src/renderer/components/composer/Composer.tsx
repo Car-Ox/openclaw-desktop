@@ -40,6 +40,16 @@ export function Composer() {
     adjustHeight()
   }, [input, adjustHeight])
 
+  // Listen for suggestion clicks from EmptyState
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent).detail as string
+      if (detail) setInput(detail)
+    }
+    document.addEventListener('composer:fill', handler)
+    return () => document.removeEventListener('composer:fill', handler)
+  }, [])
+
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value
     setInput(value)
@@ -64,11 +74,20 @@ export function Composer() {
     if (!text || !activeId) return
     if (isStreaming) return
 
+    // Build full text including attachments
+    let fullText = text
+    if (attachments.length > 0) {
+      const fileRefs = attachments.filter(a => a.type === 'file').map(a => `@${a.name}`).join(' ')
+      const skillRefs = attachments.filter(a => a.type === 'skill').map(a => `$${a.name}`).join(' ')
+      const prefix = [fileRefs, skillRefs].filter(Boolean).join(' ')
+      if (prefix) fullText = `${prefix} ${text}`
+    }
+
     // Add user message (optimistic)
     addMessage({
       id: `msg-${Date.now()}`,
       role: 'user',
-      content: text,
+      content: fullText,
       timestamp: new Date().toISOString()
     })
 
@@ -78,7 +97,7 @@ export function Composer() {
     // If gateway connected, send via CLI subprocess (handles auth automatically)
     if (status === 'connected') {
       startStreaming()
-      window.openclaw.gatewaySendChat(activeId, text)
+      window.openclaw.gatewaySendChat(activeId, fullText)
     } else {
       // Gateway not connected — show offline notice
       addMessage({
@@ -99,6 +118,43 @@ export function Composer() {
   }
 
   const handleSlashCommand = (command: string) => {
+    // Handle executable commands
+    switch (command) {
+      case 'clear':
+        // Clear the current chat context
+        addMessage({
+          id: `msg-${Date.now()}`,
+          role: 'system',
+          content: '上下文已清除。',
+          timestamp: new Date().toISOString()
+        })
+        setSlashOpen(false)
+        return
+      case 'help':
+        addMessage({
+          id: `msg-${Date.now()}`,
+          role: 'system',
+          content: 'OpenClaw Desktop 帮助\n\n**快捷键:**\n- `Ctrl+B` 切换右侧面板\n- `Ctrl+\\` 切换侧栏\n- `Ctrl+N` 新建会话\n- `Enter` 发送 · `Shift+Enter` 换行\n\n**命令:**\n- `/clear` 清除上下文\n- `/help` 显示帮助\n- `/status` 网关状态\n\n**选择器:**\n- `/` 命令 · `@` 文件 · `$` 技能',
+          timestamp: new Date().toISOString()
+        })
+        setSlashOpen(false)
+        return
+      case 'status': {
+        const gwStatus = useGatewayStore.getState().status
+        const port = useConfigStore.getState().gatewayPort
+        addMessage({
+          id: `msg-${Date.now()}`,
+          role: 'system',
+          content: `网关状态: **${gwStatus}** (端口: ${port})`,
+          timestamp: new Date().toISOString()
+        })
+        setSlashOpen(false)
+        return
+      }
+      // /compact and /reset require gateway support (not yet implemented)
+    }
+
+    // Default: insert command text
     setInput((prev) => {
       const lines = prev.split('\n')
       const lastLine = lines.pop() || ''

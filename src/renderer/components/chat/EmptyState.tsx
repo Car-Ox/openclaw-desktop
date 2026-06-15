@@ -58,6 +58,9 @@ export function EmptyState({ hasSession }: EmptyStateProps) {
           {SUGGESTIONS.map((suggestion, i) => (
             <button
               key={i}
+              onClick={() => {
+                document.dispatchEvent(new CustomEvent('composer:fill', { detail: suggestion }))
+              }}
               className="text-left px-3 py-2 bg-surface-tertiary border border-border rounded-lg text-xs text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 transition-colors"
             >
               {suggestion}

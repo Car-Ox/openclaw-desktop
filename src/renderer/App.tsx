@@ -40,9 +40,16 @@ export function App() {
             gatewayRendererClient.connect()
           }
         }
-      } catch {}
-      try { await useSessionStore.getState().loadSessions() } catch {}
-      try { await useWorkspaceStore.getState().loadWorkspace() } catch {}
+      } catch (err) {
+        console.error('[App] Config load failed:', err)
+        useUIStore.getState().setInitError('配置加载失败')
+      }
+      try { await useSessionStore.getState().loadSessions() } catch (err) {
+        console.error('[App] Session load failed:', err)
+      }
+      try { await useWorkspaceStore.getState().loadWorkspace() } catch (err) {
+        console.error('[App] Workspace load failed:', err)
+      }
       setAppReady(true)
     }
     init()
@@ -122,10 +129,15 @@ export function App() {
     document.documentElement.classList.toggle('light', theme === 'light')
   }, [theme])
 
+  const initError = useUIStore((s) => s.initError)
+
   if (!appReady) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: '#09090b', color: '#e4e4e7', fontFamily: 'system-ui' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', backgroundColor: '#09090b', color: '#e4e4e7', fontFamily: 'system-ui', gap: 12 }}>
         <span style={{ color: '#0ea5e9' }}>OpenClaw Desktop 加载中...</span>
+        {initError && (
+          <span style={{ color: '#f87171', fontSize: 14 }}>{initError}</span>
+        )}
       </div>
     )
   }

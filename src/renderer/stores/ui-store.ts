@@ -9,6 +9,7 @@ interface UIState {
   rightPanelWidth: number
   activeRightTab: RightTab
   theme: 'dark' | 'light'
+  initError: string | null
 
   toggleSidebar: () => void
   setSidebarWidth: (w: number) => void
@@ -18,6 +19,7 @@ interface UIState {
   setActiveRightTab: (tab: RightTab) => void
   toggleTheme: () => void
   setTheme: (theme: 'dark' | 'light') => void
+  setInitError: (error: string | null) => void
 }
 
 export const useUIStore = create<UIState>((set) => ({
@@ -27,6 +29,7 @@ export const useUIStore = create<UIState>((set) => ({
   rightPanelWidth: 320,
   activeRightTab: 'context',
   theme: 'dark',
+  initError: null,
 
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
 
@@ -43,5 +46,6 @@ export const useUIStore = create<UIState>((set) => ({
   toggleTheme: () =>
     set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
 
-  setTheme: (theme) => set({ theme })
+  setTheme: (theme) => set({ theme }),
+  setInitError: (error: string | null) => set({ initError: error })
 }))
