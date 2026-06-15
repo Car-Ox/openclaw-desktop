@@ -79,7 +79,11 @@ export function registerIpcHandlers() {
   })
 
   // Gateway
-  ipcMain.handle(IPC.GATEWAY_CONNECT, (_, token: string, port: number) => {
+  ipcMain.handle(IPC.GATEWAY_CONNECT, async (_, port: number) => {
+    // Read token from main process filesystem (never expose to renderer)
+    const auth = await loadDeviceAuth()
+    const token = (auth as { token?: string } | null)?.token || ''
+
     // Clean up old listeners before registering new ones to prevent leaks
     if (unsubStatus) { unsubStatus(); unsubStatus = null }
     if (unsubEvent) { unsubEvent(); unsubEvent = null }

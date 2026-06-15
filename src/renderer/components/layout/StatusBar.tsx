@@ -13,7 +13,6 @@ export function StatusBar() {
   const models = useConfigStore((s) => s.models)
   const [startingGateway, setStartingGateway] = useState(false)
 
-  const gatewayToken = useConfigStore((s) => s.gatewayToken)
   const gatewayPort = useConfigStore((s) => s.gatewayPort)
   const activeModel = models[0]?.name || 'deepseek-v4-pro'
 
@@ -49,7 +48,7 @@ export function StatusBar() {
         setStatus('connecting')
         // Give the gateway a moment to start, then reconnect WebSocket
         setTimeout(() => {
-          gatewayRendererClient.configure(gatewayToken, gatewayPort)
+          gatewayRendererClient.configure(gatewayPort)
           gatewayRendererClient.connect()
           setStartingGateway(false)
         }, 2000)

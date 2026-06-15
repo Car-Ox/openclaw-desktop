@@ -12,20 +12,17 @@
 import { useGatewayStore } from '../stores/gateway-store'
 
 class GatewayRendererClient {
-  private token: string = ''
   private port: number = 18789
   private healthTimer: ReturnType<typeof setInterval> | null = null
   private failedAttempts = 0
   private wsConnected = false
 
-  configure(token: string, port: number = 18789) {
-    this.token = token
+  configure(port: number = 18789) {
     this.port = port
   }
 
   /** Start monitoring: HTTP health check + WebSocket connect */
   connect() {
-    if (!this.token) return
 
     useGatewayStore.getState().setStatus('connecting')
 
@@ -75,7 +72,7 @@ class GatewayRendererClient {
   // ── Path B: WebSocket (main process) ──────────────────
 
   private connectWebSocket() {
-    window.openclaw.gatewayConnect(this.token, this.port)
+    window.openclaw.gatewayConnect(this.port)
     // Status changes arrive via onGatewayStatus IPC listener (App.tsx)
   }
 }

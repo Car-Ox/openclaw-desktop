@@ -6,7 +6,6 @@ interface ConfigState {
   models: ModelConfig[]
   installedSkills: string[]
   gatewayPort: number
-  gatewayToken: string
   isLoading: boolean
   error: string | null
 
@@ -20,7 +19,6 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
   models: [],
   installedSkills: [],
   gatewayPort: 18789,
-  gatewayToken: '',
   isLoading: false,
   error: null,
 
@@ -59,7 +57,6 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
         models,
         installedSkills: get().getInstalledSkills(),
         gatewayPort: config.gateway?.port ?? 18789,
-        gatewayToken: config.gateway?.auth?.token ?? '',
         isLoading: false
       })
     } catch (e) {

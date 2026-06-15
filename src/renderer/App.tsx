@@ -35,9 +35,9 @@ export function App() {
         if (config) {
           await useConfigStore.getState().loadConfig()
           // Start monitoring gateway health via HTTP
-          const { gatewayToken, gatewayPort } = useConfigStore.getState()
-          if (gatewayToken) {
-            gatewayRendererClient.configure(gatewayToken, gatewayPort)
+          const { gatewayPort } = useConfigStore.getState()
+          if (gatewayPort) {
+            gatewayRendererClient.configure(gatewayPort)
             gatewayRendererClient.connect()
           }
         }

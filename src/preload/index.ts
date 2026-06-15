@@ -28,7 +28,7 @@ const api = {
     ipcRenderer.on(IPC.GATEWAY_STATUS, handler)
     return () => { ipcRenderer.removeListener(IPC.GATEWAY_STATUS, handler) }
   },
-  gatewayConnect: (token: string, port: number) => ipcRenderer.invoke(IPC.GATEWAY_CONNECT, token, port),
+  gatewayConnect: (port: number) => ipcRenderer.invoke(IPC.GATEWAY_CONNECT, port),
   gatewayDisconnect: () => ipcRenderer.invoke(IPC.GATEWAY_DISCONNECT),
   gatewaySend: (data: Record<string, unknown>) => ipcRenderer.invoke(IPC.GATEWAY_SEND, data),
   gatewaySendChat: (sessionId: string, text: string) => ipcRenderer.invoke(IPC.GATEWAY_SEND_CHAT, sessionId, text),

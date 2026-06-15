@@ -3,7 +3,9 @@
     "allow": [
       "Bash(taskkill /F /IM electron.exe)",
       "Bash(unset ELECTRON_RUN_AS_NODE)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git *)",
+      "Bash(gh *)"
     ]
   }
 }

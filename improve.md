@@ -296,7 +296,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 
 ---
 
-## M3: 安全加固
+## M3: 安全加固 ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `src/main/index.ts` (112 行)
@@ -321,7 +321,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 渲染进程受 Chromium 沙箱保护
 **验证途径**: `npm run dev` → DevTools Console 中 `process` undefined → Node.js 不可用
 
-- [ ] M3.1 完成确认
+- [x] M3.1 完成确认 ✅
 
 ---
 
@@ -340,7 +340,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 网关 token 仅存在于主进程内存
 **验证途径**: DevTools 中 `useConfigStore.getState().gatewayToken` → `undefined`
 
-- [ ] M3.2 完成确认
+- [x] M3.2 完成确认 ✅
 
 ---
 
@@ -357,7 +357,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 即使 `rehype-raw` 被意外激活，注入脚本也无法执行
 **验证途径**: 构建生产包 → 检查 CSP 头完整
 
-- [ ] M3.3 完成确认
+- [x] M3.3 完成确认 ✅
 
 ---
 
@@ -373,7 +373,7 @@ if (typeof customTitle === 'string' && customTitle.trim()) return customTitle
 **最终目标**: 防止未来开发者误启 XSS 向量
 **验证途径**: `grep -r "rehype-raw\|rehypeRaw" src/` 无结果
 
-- [ ] M3.4 完成确认
+- [x] M3.4 合并到 M7.1 执行 ✅
 
 ---
 
@@ -849,7 +849,7 @@ npm run dev:bash     # 启动应用端到端验证
 
 - [ ] M1 验证通过 (Gateway & IPC)
 - [ ] M2 验证通过 (数据持久层)
-- [ ] M3 验证通过 (安全加固)
+- [x] M3 验证通过 (安全加固) ✅
 - [ ] M4 验证通过 (UI Bug 修复)
 - [ ] M5 验证通过 (UI 打磨)
 - [ ] M6 验证通过 (Picker 重构)
