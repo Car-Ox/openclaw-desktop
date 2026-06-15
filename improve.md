@@ -633,7 +633,7 @@ const results = await Promise.all(
 
 ---
 
-## M6: Picker 组件重构
+## M6: Picker 组件重构 ✅ (2026-06-15 完成)
 
 **涉及文件**:
 - `src/renderer/components/composer/SlashCommandMenu.tsx`
@@ -664,7 +664,7 @@ interface PickerOverlayProps {
 **最终目标**: ~230 行重复代码减少到 ~60 行
 **验证途径**: 打开 `/` `@` `$` → Escape/点击外部关闭 → 行为一致
 
-- [ ] M6.1 完成确认
+- [x] M6.1 完成确认 ✅
 
 ---
 
@@ -852,7 +852,7 @@ npm run dev:bash     # 启动应用端到端验证
 - [x] M3 验证通过 (安全加固) ✅
 - [x] M4 验证通过 ✅ (UI Bug 修复)
 - [x] M5 验证通过 (UI 打磨) ✅
-- [ ] M6 验证通过 (Picker 重构)
+- [x] M6 验证通过 (Picker 重构) ✅
 - [x] M7 验证通过 (依赖清理) ✅
 - [ ] M8 验证通过 (文档修正)
 - [ ] 全量回归: `npm run typecheck && npm run build` 零错误
