@@ -1,6 +1,6 @@
 import { useSessionStore } from '../../stores/session-store'
 import { useConfigStore } from '../../stores/config-store'
-import { formatTokens, formatCost, formatDate } from '../../utils/format'
+import { formatTokens, formatCost, formatDate, estimateTokens, estimateCost } from '../../utils/format'
 import { Calendar, Cpu, Hash, Clock } from 'lucide-react'
 import type { ChatMessage } from '../../types'
 
@@ -19,23 +19,20 @@ export function SessionTab() {
     )
   }
 
-  // Calculate metrics
-  let inputChars = 0
-  let outputChars = 0
+  // Calculate metrics using shared estimation functions
+  let inputTokens = 0
+  let outputTokens = 0
   let toolCalls = 0
 
   for (const msg of messages) {
-    const len = msg.content?.length || 0
-    if (msg.role === 'user') inputChars += len
-    else if (msg.role === 'assistant') outputChars += len
+    const tokens = estimateTokens(msg.content || '')
+    if (msg.role === 'user') inputTokens += tokens
+    else if (msg.role === 'assistant') outputTokens += tokens
     toolCalls += msg.toolCalls?.length || 0
   }
 
-  const inputTokens = Math.ceil(inputChars / 3)
-  const outputTokens = Math.ceil(outputChars / 3)
   const totalTokens = inputTokens + outputTokens
-  // DeepSeek pricing (approximate)
-  const cost = (inputTokens / 1_000_000) * 0.28 + (outputTokens / 1_000_000) * 1.10
+  const cost = estimateCost(inputTokens, outputTokens)
 
   const activeModel = models[0]?.name || session.model || 'deepseek-v4-pro'
 

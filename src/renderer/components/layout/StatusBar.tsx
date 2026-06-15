@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useGatewayStore } from '../../stores/gateway-store'
 import { useSessionStore } from '../../stores/session-store'
 import { useConfigStore } from '../../stores/config-store'
-import { formatTokens, formatCost } from '../../utils/format'
+import { formatTokens, formatCost, estimateTokens, estimateCost } from '../../utils/format'
 import { gatewayRendererClient } from '../../utils/gateway-renderer-client'
 import { Wifi, WifiOff, Loader2, Cpu, Play } from 'lucide-react'
 
@@ -20,15 +20,15 @@ export function StatusBar() {
   let inputTokens = 0
   let outputTokens = 0
   for (const msg of messages) {
-    const len = msg.content?.length || 0
+    const tokens = estimateTokens(msg.content || '')
     if (msg.role === 'user') {
-      inputTokens += Math.ceil(len / 3)
-    } else {
-      outputTokens += Math.ceil(len / 3)
+      inputTokens += tokens
+    } else if (msg.role === 'assistant') {
+      outputTokens += tokens
     }
   }
 
-  const estimatedCost = (inputTokens / 1_000_000) * 0.28 + (outputTokens / 1_000_000) * 1.10
+  const estimatedCost = estimateCost(inputTokens, outputTokens)
 
   const statusConfig = {
     connected: { icon: Wifi, color: 'text-emerald-400', label: '网关正常' },

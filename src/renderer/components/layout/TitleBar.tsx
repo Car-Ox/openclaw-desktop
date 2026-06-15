@@ -41,7 +41,7 @@ export function TitleBar() {
         <button
           onClick={() => {
             window.openclaw.maximizeWindow()
-            setIsMaximized(!isMaximized)
+            // State updated by IPC event (window:maximized / window:unmaximized)
           }}
           className="w-10 h-full flex items-center justify-center hover:bg-surface-hover text-zinc-400 hover:text-zinc-200 transition-colors"
         >

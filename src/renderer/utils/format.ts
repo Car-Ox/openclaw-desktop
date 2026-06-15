@@ -88,3 +88,20 @@ export function truncate(str: string, maxLen: number): string {
   if (str.length <= maxLen) return str
   return str.slice(0, maxLen - 3) + '...'
 }
+
+// ── Token estimation & pricing (shared: StatusBar + SessionTab) ─
+
+export function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 3)
+}
+
+export const MODEL_PRICING: Record<string, { input: number; output: number }> = {
+  'deepseek-v4-pro': { input: 0.28, output: 1.10 },
+  'deepseek-v3': { input: 0.27, output: 1.10 },
+  'default': { input: 0.28, output: 1.10 }
+}
+
+export function estimateCost(inputTokens: number, outputTokens: number, model?: string): number {
+  const pricing = MODEL_PRICING[model || 'default'] || MODEL_PRICING.default
+  return (inputTokens / 1_000_000) * pricing.input + (outputTokens / 1_000_000) * pricing.output
+}

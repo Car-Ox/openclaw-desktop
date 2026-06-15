@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { MarkdownRenderer } from '../shared/MarkdownRenderer'
 import { formatDate } from '../../utils/format'
 import type { MessageRole } from '../../types'
@@ -10,7 +11,7 @@ interface MessageBubbleProps {
   isStreaming?: boolean
 }
 
-export function MessageBubble({ role, content, timestamp, thinking, isStreaming }: MessageBubbleProps) {
+export const MessageBubble = memo(function MessageBubble({ role, content, timestamp, thinking, isStreaming }: MessageBubbleProps) {
   const isUser = role === 'user'
   const isSystem = role === 'system'
 
@@ -76,4 +77,4 @@ export function MessageBubble({ role, content, timestamp, thinking, isStreaming 
       </div>
     </div>
   )
-}
+})

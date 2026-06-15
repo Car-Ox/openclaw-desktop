@@ -18,23 +18,25 @@ export function ContextTab() {
   useEffect(() => {
     async function load() {
       setLoading(true)
-      const results: ContextFileInfo[] = []
       const paths = await window.openclaw.getPaths()
 
-      for (const name of CONTEXT_FILES) {
-        try {
-          const filePath = `${paths.workspaceDir}/${name}`
-          const content = await window.openclaw.readWorkspaceFile(filePath)
-          results.push({
-            name,
-            size: content ? new Blob([content]).size : 0,
-            exists: !!content,
-            preview: content?.slice(0, 500) || undefined
-          })
-        } catch {
-          results.push({ name, size: 0, exists: false })
-        }
-      }
+      // Parallelize all file reads to avoid sequential IPC round-trips
+      const results = await Promise.all(
+        CONTEXT_FILES.map(async (name) => {
+          try {
+            const filePath = `${paths.workspaceDir}/${name}`
+            const content = await window.openclaw.readWorkspaceFile(filePath)
+            return {
+              name,
+              size: content ? new Blob([content]).size : 0,
+              exists: !!content,
+              preview: content?.slice(0, 500) || undefined
+            }
+          } catch {
+            return { name, size: 0, exists: false }
+          }
+        })
+      )
 
       setFiles(results)
       setLoading(false)

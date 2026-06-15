@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, memo } from 'react'
 import { useSessionStore } from '../../stores/session-store'
 import { formatRelativeDate } from '../../utils/format'
 import { truncate } from '../../utils/format'
@@ -20,7 +20,7 @@ function ChannelIcon({ channel }: { channel?: string }) {
   return <MessageSquare className="w-3 h-3 text-emerald-400" />
 }
 
-export function SessionItem({ session, isActive, modelAlias, onSelect, onDelete }: SessionItemProps) {
+export const SessionItem = memo(function SessionItem({ session, isActive, modelAlias: _modelAlias, onSelect, onDelete }: SessionItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editTitle, setEditTitle] = useState(session.title)
   const [showDelete, setShowDelete] = useState(false)
@@ -134,4 +134,4 @@ export function SessionItem({ session, isActive, modelAlias, onSelect, onDelete 
       </div>
     </div>
   )
-}
+})

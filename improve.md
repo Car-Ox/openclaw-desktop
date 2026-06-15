@@ -468,7 +468,7 @@ if (attachments.length > 0) {
 
 ---
 
-## M5: UI 打磨 (面板 + 性能 + 代码质量)
+## M5: UI 打磨 (面板 + 性能 + 代码质量) ✅ (2026-06-15 完成)
 
 **涉及文件** (12 个渲染进程组件):
 - `src/renderer/components/layout/TitleBar.tsx`
@@ -500,7 +500,7 @@ if (attachments.length > 0) {
 **最终目标**: 最大化按钮图标始终与实际状态一致
 **验证途径**: 双击标题栏最大化 → 图标正确 → 双击恢复 → 图标正确
 
-- [ ] M5.1 完成确认
+- [x] M5.1 完成确认 ✅
 
 ---
 
@@ -516,7 +516,7 @@ if (attachments.length > 0) {
 **最终目标**: 定价逻辑在一处定义
 **验证途径**: 修改 `MODEL_PRICING` → 两个组件同步更新
 
-- [ ] M5.2 完成确认
+- [x] M5.2 完成确认 ✅
 
 ---
 
@@ -536,7 +536,7 @@ const results = await Promise.all(
 **最终目标**: 7 次 IPC 调用并行完成
 **验证途径**: DevTools Network → 确认请求同时发出
 
-- [ ] M5.3 完成确认
+- [x] M5.3 完成确认 ✅
 
 ---
 
@@ -552,7 +552,7 @@ const results = await Promise.all(
 **最终目标**: 流式 token 更新时仅重渲染当前消息气泡
 **验证途径**: React DevTools Profiler → stream 时历史 MessageBubble render count 不增加
 
-- [ ] M5.4 完成确认
+- [x] M5.4 完成确认 ✅
 
 ---
 
@@ -567,7 +567,7 @@ const results = await Promise.all(
 **最终目标**: 非代码块的 `<pre>` 保持语义 HTML
 **验证途径**: 渲染含 `<pre>` 的 markdown → DOM 中 `<pre>` 元素存在
 
-- [ ] M5.5 完成确认
+- [x] M5.5 完成确认 ✅
 
 ---
 
@@ -582,7 +582,7 @@ const results = await Promise.all(
 **最终目标**: 清理死代码
 **验证途径**: `npm run typecheck` 零错误
 
-- [ ] M5.6 完成确认
+- [x] M5.6 完成确认 ✅
 
 ---
 
@@ -598,7 +598,7 @@ const results = await Promise.all(
 **最终目标**: 拖拽分隔条可调整面板宽度
 **验证途径**: 鼠标按住分隔条拖动 → 面板宽度实时变化
 
-- [ ] M5.7 完成确认
+- [x] M5.7 完成确认 ✅ (原已正确)
 
 ---
 
@@ -614,7 +614,7 @@ const results = await Promise.all(
 **最终目标**: 任何情况下健康检查定时器可被停止
 **验证途径**: 快速 mount/unmount App 5 次 → Performance monitor 无残留 timer
 
-- [ ] M5.8 完成确认
+- [x] M5.8 完成确认 ✅ (已在 M1 修复)
 
 ---
 
@@ -629,7 +629,7 @@ const results = await Promise.all(
 **最终目标**: 鼠标悬停标题时铅笔编辑图标可见
 **验证途径**: hover 会话标题 → 铅笔图标出现
 
-- [ ] M5.9 完成确认
+- [x] M5.9 完成确认 ✅ (已存在)
 
 ---
 
@@ -851,7 +851,7 @@ npm run dev:bash     # 启动应用端到端验证
 - [x] M2 验证通过 (数据持久层) ✅
 - [x] M3 验证通过 (安全加固) ✅
 - [x] M4 验证通过 ✅ (UI Bug 修复)
-- [ ] M5 验证通过 (UI 打磨)
+- [x] M5 验证通过 (UI 打磨) ✅
 - [ ] M6 验证通过 (Picker 重构)
 - [x] M7 验证通过 (依赖清理) ✅
 - [ ] M8 验证通过 (文档修正)

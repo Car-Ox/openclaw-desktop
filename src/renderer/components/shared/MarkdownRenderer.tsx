@@ -61,10 +61,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               </code>
             )
           },
-          pre({ children }) {
-            // We handle pre rendering in the code component
-            return <>{children}</>
-          },
           a({ href, children }) {
             return (
               <a href={href} target="_blank" rel="noopener noreferrer">
